@@ -1,0 +1,56 @@
+syntax = "proto3";
+
+option csharp_namespace = "Discount.Grpc";
+
+package discount;
+
+service DiscountProtoService {
+  rpc GetDiscount (GetDiscountRequest) returns (CouponModel);
+  rpc CreateDiscount (CreateDiscountRequest) returns (CouponModel);
+  rpc UpdateDiscount (UpdateDiscountRequest) returns (CouponModel);
+  rpc DeleteDiscount (DeleteDiscountRequest) returns (DeleteDiscountResponse);
+
+  // Order-level promo code, separate from the per-product Coupon above — validated (and, on
+  // success, redeemed/counted) once at checkout time by Basket.API. Admin CRUD for PromoCode
+  // rows goes through Discount.Grpc's own plain HTTP surface, not gRPC, since nothing else
+  // needs to call it cross-process.
+  rpc ValidatePromoCode (ValidatePromoCodeRequest) returns (PromoCodeValidationResult);
+}
+
+message CouponModel {
+  string productId = 1;
+  string productName = 2;
+  string description = 3;
+  int32 amount = 4;
+}
+
+message GetDiscountRequest {
+  string productName = 1;
+}
+
+message CreateDiscountRequest {
+  CouponModel coupon = 1;
+}
+
+message UpdateDiscountRequest {
+  CouponModel coupon = 1;
+}
+
+message DeleteDiscountRequest {
+  string productName = 1;
+}
+
+message DeleteDiscountResponse {
+  bool success = 1;
+}
+
+message ValidatePromoCodeRequest {
+  string code = 1;
+  double orderSubtotal = 2;
+}
+
+message PromoCodeValidationResult {
+  bool isValid = 1;
+  string errorMessage = 2;
+  double discountAmount = 3;
+}

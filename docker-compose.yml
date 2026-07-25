@@ -1,0 +1,415 @@
+services:
+  # ---------------------------------------------------------------------------
+  # Infrastructure
+  # ---------------------------------------------------------------------------
+  postgres:
+    image: postgres:16
+    container_name: postgres
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./docker/postgres/init-databases.sh:/docker-entrypoint-initdb.d/init-databases.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: sqlserver
+    environment:
+      - ACCEPT_EULA=Y
+      - MSSQL_SA_PASSWORD=SwN12345678!
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqlserver_data:/var/opt/mssql
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    container_name: redis
+    ports:
+      - "6379:6379"
+    restart: unless-stopped
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: rabbitmq
+    environment:
+      - RABBITMQ_DEFAULT_USER=guest
+      - RABBITMQ_DEFAULT_PASS=guest
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.15.0
+    container_name: elasticsearch
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - ES_JAVA_OPTS=-Xms512m -Xmx512m
+    ports:
+      - "9200:9200"
+    volumes:
+      - elasticsearch_data:/usr/share/elasticsearch/data
+    restart: unless-stopped
+
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: mailpit
+    ports:
+      - "1025:1025" # SMTP
+      - "8025:8025" # Web UI
+    restart: unless-stopped
+
+  seq:
+    image: datalust/seq:latest
+    container_name: seq
+    environment:
+      - ACCEPT_EULA=Y
+    ports:
+      - "5341:80"
+    volumes:
+      - seq_data:/data
+    restart: unless-stopped
+
+  jaeger:
+    image: jaegertracing/all-in-one:latest
+    container_name: jaeger
+    environment:
+      - COLLECTOR_OTLP_ENABLED=true
+    ports:
+      - "16686:16686" # UI
+      - "4317:4317"   # OTLP gRPC
+      - "4318:4318"   # OTLP HTTP
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: prometheus
+    volumes:
+      - ./docker/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    ports:
+      - "9090:9090"
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: grafana
+    volumes:
+      - ./docker/grafana/provisioning:/etc/grafana/provisioning:ro
+      - grafana_data:/var/lib/grafana
+    ports:
+      - "3000:3000"
+    depends_on:
+      - prometheus
+    restart: unless-stopped
+
+  # ---------------------------------------------------------------------------
+  # Application services
+  # Service names for identity.api/catalog.api/basket.api/ordering.api/payment.api/
+  # inventory.api/search.api must match YarpApiGateway/appsettings.json's cluster
+  # destinations exactly (http://<name>:8080) — that config is not overridden here.
+  # ---------------------------------------------------------------------------
+  identity.api:
+    container_name: identity.api
+    build:
+      context: .
+      dockerfile: src/Services/Identity/Identity.API/Dockerfile
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_HTTP_PORTS=8080
+      - ConnectionStrings__Database=Server=postgres;Port=5432;Database=IdentityDb;User Id=postgres;Password=postgres;Include Error Detail=true
+      - Serilog__Seq__Url=http://seq:80
+      - Otel__OtlpEndpoint=http://jaeger:4317
+    depends_on:
+      postgres:
+        condition: service_healthy
+      seq:
+        condition: service_started
+      jaeger:
+        condition: service_started
+    ports:
+      - "6006:8080"
+    restart: on-failure
+
+  catalog.api:
+    container_name: catalog.api
+    build:
+      context: .
+      dockerfile: src/Services/Catalog/Catalog.API/Dockerfile
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_HTTP_PORTS=8080
+      - ConnectionStrings__Database=Server=postgres;Port=5432;Database=CatalogDb;User Id=postgres;Password=postgres;Include Error Detail=true
+      - MessageBroker__Host=amqp://rabbitmq:5672
+      - MessageBroker__UserName=guest
+      - MessageBroker__Password=guest
+      - Serilog__Seq__Url=http://seq:80
+      - Otel__OtlpEndpoint=http://jaeger:4317
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      seq:
+        condition: service_started
+      jaeger:
+        condition: service_started
+    ports:
+      - "6000:8080"
+    restart: on-failure
+
+  discount.grpc:
+    container_name: discount.grpc
+    build:
+      context: .
+      dockerfile: src/Services/Discount/Discount.Grpc/Dockerfile
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - Serilog__Seq__Url=http://seq:80
+      - Otel__OtlpEndpoint=http://jaeger:4317
+    depends_on:
+      seq:
+        condition: service_started
+      jaeger:
+        condition: service_started
+    ports:
+      - "6002:8080"
+      - "6012:8081"
+    restart: on-failure
+
+  basket.api:
+    container_name: basket.api
+    build:
+      context: .
+      dockerfile: src/Services/Basket/Basket.API/Dockerfile
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_HTTP_PORTS=8080
+      - ConnectionStrings__Database=Server=postgres;Port=5432;Database=BasketDb;User Id=postgres;Password=postgres;Include Error Detail=true
+      - ConnectionStrings__Redis=redis:6379
+      - GrpcSettings__DiscountUrl=http://discount.grpc:8080
+      - MessageBroker__Host=amqp://rabbitmq:5672
+      - MessageBroker__UserName=guest
+      - MessageBroker__Password=guest
+      - Serilog__Seq__Url=http://seq:80
+      - Otel__OtlpEndpoint=http://jaeger:4317
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+      discount.grpc:
+        condition: service_started
+      rabbitmq:
+        condition: service_healthy
+    ports:
+      - "6001:8080"
+    restart: on-failure
+
+  ordering.api:
+    container_name: ordering.api
+    build:
+      context: .
+      dockerfile: src/Services/Ordering/Ordering.API/Dockerfile
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_HTTP_PORTS=8080
+      - ConnectionStrings__Database=Server=sqlserver,1433;Database=OrderDb;User Id=sa;Password=SwN12345678!;TrustServerCertificate=true
+      - MessageBroker__Host=amqp://rabbitmq:5672
+      - MessageBroker__UserName=guest
+      - MessageBroker__Password=guest
+      - Serilog__Seq__Url=http://seq:80
+      - Otel__OtlpEndpoint=http://jaeger:4317
+    depends_on:
+      sqlserver:
+        condition: service_started
+      rabbitmq:
+        condition: service_healthy
+    ports:
+      - "6003:8080"
+    restart: on-failure
+
+  payment.api:
+    container_name: payment.api
+    build:
+      context: .
+      dockerfile: src/Services/Payment/Payment.API/Dockerfile
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_HTTP_PORTS=8080
+      - ConnectionStrings__Database=Server=postgres;Port=5432;Database=PaymentDb;User Id=postgres;Password=postgres;Include Error Detail=true
+      - MessageBroker__Host=amqp://rabbitmq:5672
+      - MessageBroker__UserName=guest
+      - MessageBroker__Password=guest
+      - Serilog__Seq__Url=http://seq:80
+      - Otel__OtlpEndpoint=http://jaeger:4317
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    ports:
+      - "6007:8080"
+    restart: on-failure
+
+  inventory.api:
+    container_name: inventory.api
+    build:
+      context: .
+      dockerfile: src/Services/Inventory/Inventory.API/Dockerfile
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_HTTP_PORTS=8080
+      - ConnectionStrings__Database=Server=postgres;Port=5432;Database=InventoryDb;User Id=postgres;Password=postgres;Include Error Detail=true
+      - MessageBroker__Host=amqp://rabbitmq:5672
+      - MessageBroker__UserName=guest
+      - MessageBroker__Password=guest
+      - Serilog__Seq__Url=http://seq:80
+      - Otel__OtlpEndpoint=http://jaeger:4317
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    ports:
+      - "6008:8080"
+    restart: on-failure
+
+  notification.api:
+    container_name: notification.api
+    build:
+      context: .
+      dockerfile: src/Services/Notification/Notification.API/Dockerfile
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_HTTP_PORTS=8080
+      - MessageBroker__Host=amqp://rabbitmq:5672
+      - MessageBroker__UserName=guest
+      - MessageBroker__Password=guest
+      - Email__EnableMailing=true
+      - Email__Smtp__Host=mailpit
+      - Email__Smtp__HostPort=1025
+      - Email__Smtp__UseSSL=false
+      - Email__Smtp__UseStartTls=false
+      - Serilog__Seq__Url=http://seq:80
+      - Otel__OtlpEndpoint=http://jaeger:4317
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+    ports:
+      - "6009:8080"
+    restart: on-failure
+
+  search.api:
+    container_name: search.api
+    build:
+      context: .
+      dockerfile: src/Services/Search/Search.API/Dockerfile
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_HTTP_PORTS=8080
+      - Elasticsearch__Url=http://elasticsearch:9200
+      - MessageBroker__Host=amqp://rabbitmq:5672
+      - MessageBroker__UserName=guest
+      - MessageBroker__Password=guest
+      - Serilog__Seq__Url=http://seq:80
+      - Otel__OtlpEndpoint=http://jaeger:4317
+    depends_on:
+      elasticsearch:
+        condition: service_started
+      rabbitmq:
+        condition: service_healthy
+    ports:
+      - "6010:8080"
+    restart: on-failure
+
+  yarpapigateway:
+    container_name: yarpapigateway
+    build:
+      context: .
+      dockerfile: src/ApiGateways/YarpApiGateway/Dockerfile
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_HTTP_PORTS=8080
+      - Serilog__Seq__Url=http://seq:80
+      - Otel__OtlpEndpoint=http://jaeger:4317
+    depends_on:
+      - identity.api
+      - catalog.api
+      - basket.api
+      - ordering.api
+      - payment.api
+      - inventory.api
+      - search.api
+    ports:
+      - "6004:8080"
+    restart: on-failure
+
+  shopping.web:
+    container_name: shopping.web
+    build:
+      context: .
+      dockerfile: src/WebApps/Shopping.Web/Dockerfile
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_HTTP_PORTS=8080
+      - ApiSettings__GatewayAddress=http://yarpapigateway:8080
+      - DataProtection__KeysPath=/keys
+      - Serilog__Seq__Url=http://seq:80
+      - Otel__OtlpEndpoint=http://jaeger:4317
+    volumes:
+      - shopping_web_keys:/keys
+    depends_on:
+      - yarpapigateway
+    ports:
+      - "6005:8080"
+    restart: on-failure
+
+  admin.web:
+    container_name: admin.web
+    build:
+      context: .
+      dockerfile: src/WebApps/Admin.Web/Dockerfile
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_HTTP_PORTS=8080
+      - ApiSettings__GatewayAddress=http://yarpapigateway:8080
+      - DataProtection__KeysPath=/keys
+      - Serilog__Seq__Url=http://seq:80
+      - Otel__OtlpEndpoint=http://jaeger:4317
+    volumes:
+      - admin_web_keys:/keys
+    depends_on:
+      - yarpapigateway
+    ports:
+      - "6011:8080"
+    restart: on-failure
+
+volumes:
+  postgres_data:
+  sqlserver_data:
+  elasticsearch_data:
+  seq_data:
+  prometheus_data:
+  grafana_data:
+  shopping_web_keys:
+  admin_web_keys:

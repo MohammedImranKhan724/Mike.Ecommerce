@@ -1,0 +1,49 @@
+@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Home";
+}
+
+<div class="p-5 mb-4 bg-dark text-white rounded-3 hero">
+    <div class="container-fluid py-4">
+        <h1 class="display-5 fw-bold">Mike.Ecommerce</h1>
+        <p class="col-md-8 fs-5">A microservices-powered store — browse the catalog, add to your cart, and check out through a full order-fulfillment pipeline.</p>
+        <a class="btn btn-light btn-lg" asp-page="/Products/Index">Shop now</a>
+    </div>
+</div>
+
+<h2 class="h4 mb-3">Featured products</h2>
+
+@if (Model.FeaturedProducts.Count == 0)
+{
+    <p class="text-muted">No products available right now.</p>
+}
+else
+{
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-4">
+        @foreach (var product in Model.FeaturedProducts)
+        {
+            <div class="col">
+                <div class="card h-100 product-card">
+                    @if (product.ImageUrls.Count > 0)
+                    {
+                        <div class="product-thumb" style="background-image:url('@product.ImageUrls[0]'); background-size: cover; background-position: center;"></div>
+                    }
+                    else
+                    {
+                        <div class="product-thumb d-flex align-items-center justify-content-center text-muted">
+                            @Icons.Render("box", size: 28)
+                        </div>
+                    }
+                    <div class="card-body d-flex flex-column">
+                        <h5 class="card-title">@product.Name</h5>
+                        <div class="d-flex justify-content-between align-items-center mt-auto">
+                            <span class="fw-bold">@product.Price.ToString("C")</span>
+                            <a asp-page="/Products/Index" class="btn btn-outline-primary btn-sm">View</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

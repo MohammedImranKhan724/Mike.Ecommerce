@@ -1,0 +1,14 @@
+**/bin/
+**/obj/
+**/.vs/
+**/.vscode/
+.git/
+.gitignore
+.github/
+.claude/
+.config/
+*.user
+**/node_modules/
+docker/
+docker-compose*.yml
+README.md

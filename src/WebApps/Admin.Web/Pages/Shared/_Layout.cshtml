@@ -1,0 +1,71 @@
+@using Microsoft.AspNetCore.Antiforgery
+@inject IAntiforgery Antiforgery
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Mike.Ecommerce Admin</title>
+    <meta name="request-verification-token" content="@Antiforgery.GetAndStoreTokens(Context).RequestToken" />
+    <link rel="icon" href="~/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <script>
+        (function () {
+            // Defaults to light regardless of OS preference — a consistent, professional
+            // first impression matters more here than following prefers-color-scheme.
+            var theme = localStorage.getItem('theme') || 'light';
+            document.documentElement.setAttribute('data-bs-theme', theme);
+        })();
+    </script>
+</head>
+<body>
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <div class="admin-shell">
+            <aside class="admin-sidebar">
+                <div class="brand">
+                    <span class="brand-badge">@Icons.Render("tool", size: 18)</span>
+                    <span class="brand-text">Mike.Ecommerce<small>Admin Portal</small></span>
+                </div>
+                <ul class="nav flex-column">
+                    <li class="nav-item"><a class="nav-link @(Context.Request.Path == "/" ? "active" : "")" asp-page="/Index">@Icons.Render("grid") Dashboard</a></li>
+                    <li class="nav-item"><a class="nav-link @(Context.Request.Path.StartsWithSegments("/Products") ? "active" : "")" asp-page="/Products/Index">@Icons.Render("box") Products</a></li>
+                    <li class="nav-item"><a class="nav-link @(Context.Request.Path.StartsWithSegments("/Categories") ? "active" : "")" asp-page="/Categories/Index">@Icons.Render("tag") Categories</a></li>
+                    <li class="nav-item"><a class="nav-link @(Context.Request.Path.StartsWithSegments("/Orders") ? "active" : "")" asp-page="/Orders/Index">@Icons.Render("receipt") Orders</a></li>
+                    <li class="nav-item"><a class="nav-link @(Context.Request.Path.StartsWithSegments("/Inventory") ? "active" : "")" asp-page="/Inventory/Index">@Icons.Render("archive") Inventory</a></li>
+                    <li class="nav-item"><a class="nav-link @(Context.Request.Path.StartsWithSegments("/PromoCodes") ? "active" : "")" asp-page="/PromoCodes/Index">@Icons.Render("tag") Promo Codes</a></li>
+                </ul>
+            </aside>
+            <div class="admin-main">
+                <div class="admin-topbar">
+                    <button type="button" id="theme-toggle" aria-label="Toggle dark mode" title="Toggle dark mode">
+                        <span id="theme-toggle-icon">@Icons.Render("moon")</span>
+                    </button>
+                    @{
+                        var email = User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value ?? "";
+                        var initial = email.Length > 0 ? email[0].ToString().ToUpperInvariant() : "?";
+                    }
+                    <span class="admin-user-badge">@initial</span>
+                    <span class="text-muted small d-none d-sm-inline">@email</span>
+                    <a class="btn btn-sm btn-outline-secondary" asp-page="/Account/Logout">Log out</a>
+                </div>
+                <div id="toast-container" class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1080"></div>
+                <main class="admin-content fade-in">
+                    @RenderBody()
+                </main>
+            </div>
+        </div>
+    }
+    else
+    {
+        @RenderBody()
+    }
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

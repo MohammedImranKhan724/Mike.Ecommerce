@@ -1,0 +1,176 @@
+@page "{id:guid}"
+@model Shopping.Web.Pages.Products.DetailsModel
+@{
+    ViewData["Title"] = Model.Product.Name;
+}
+
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-page="/Products/Index">Products</a></li>
+        <li class="breadcrumb-item active" aria-current="page">@Model.Product.Name</li>
+    </ol>
+</nav>
+
+<div class="row g-4">
+    <div class="col-12 col-md-6">
+        @if (Model.Product.ImageUrls.Count > 0)
+        {
+            <div class="card product-gallery">
+                <img src="@Model.Product.ImageUrls[0]" class="card-img-top" alt="@Model.Product.Name" style="object-fit: cover; max-height: 420px;" />
+            </div>
+            @if (Model.Product.ImageUrls.Count > 1)
+            {
+                <div class="d-flex gap-2 mt-2 flex-wrap">
+                    @foreach (var url in Model.Product.ImageUrls.Skip(1))
+                    {
+                        <img src="@url" class="rounded border" style="width: 72px; height: 72px; object-fit: cover;" alt="@Model.Product.Name" />
+                    }
+                </div>
+            }
+        }
+        else
+        {
+            <div class="card product-thumb d-flex align-items-center justify-content-center text-muted" style="height: 320px;">
+                @Icons.Render("box", size: 64)
+            </div>
+        }
+    </div>
+
+    <div class="col-12 col-md-6">
+        @if (!string.IsNullOrEmpty(Model.Product.Brand))
+        {
+            <span class="text-muted text-uppercase small fw-semibold">@Model.Product.Brand</span>
+        }
+        <h1 class="h3">@Model.Product.Name</h1>
+
+        @if (Model.Product.RatingCount > 0)
+        {
+            <div class="mb-2 text-warning d-flex align-items-center gap-1">
+                @{
+                    var fullStars = (int)Math.Round(Model.Product.RatingAverage);
+                }
+                @for (var i = 1; i <= 5; i++)
+                {
+                    @(i <= fullStars ? Icons.Render("star-fill", size: 16) : Icons.Render("star", size: 16))
+                }
+                <span class="text-muted small ms-1">@Model.Product.RatingAverage.ToString("0.0") (@Model.Product.RatingCount review@(Model.Product.RatingCount == 1 ? "" : "s"))</span>
+            </div>
+        }
+
+        <div class="mb-3">
+            @foreach (var category in Model.Product.Category)
+            {
+                <span class="badge text-bg-light border me-1">@category</span>
+            }
+        </div>
+
+        <p class="text-muted">@Model.Product.Description</p>
+
+        <div class="d-flex align-items-center gap-3 my-4">
+            <span class="fw-bold fs-3">@Model.Product.Price.ToString("C")</span>
+            <button type="button"
+                    class="btn btn-primary add-to-cart-btn"
+                    data-product-id="@Model.Product.Id"
+                    data-product-name="@Model.Product.Name"
+                    data-product-price="@Model.Product.Price">
+                Add to cart
+            </button>
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <button type="button"
+                        class="btn btn-outline-danger wishlist-toggle-btn @(Model.IsInWishlist ? "active" : "")"
+                        data-product-id="@Model.Product.Id"
+                        data-product-name="@Model.Product.Name"
+                        data-product-price="@Model.Product.Price"
+                        data-in-wishlist="@Model.IsInWishlist.ToString().ToLowerInvariant()"
+                        title="@(Model.IsInWishlist ? "Remove from wishlist" : "Add to wishlist")">
+                    <span class="wishlist-icon">@(Model.IsInWishlist ? Icons.Render("heart-fill") : Icons.Render("heart"))</span>
+                </button>
+            }
+        </div>
+    </div>
+</div>
+
+<hr class="my-5" />
+
+<div class="row">
+    <div class="col-lg-8">
+        <h2 class="h4 mb-3">Reviews</h2>
+
+        @if (!string.IsNullOrEmpty(Model.StatusMessage))
+        {
+            <div class="alert alert-success">@Model.StatusMessage</div>
+        }
+        @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+        {
+            <div class="alert alert-danger">@Model.ErrorMessage</div>
+        }
+
+        @if (User.Identity?.IsAuthenticated == true && !Model.HasReviewed)
+        {
+            <form method="post" asp-page-handler="AddReview" class="card card-body mb-4">
+                <input type="hidden" name="id" value="@Model.Product.Id" />
+                <div class="mb-2">
+                    <label class="form-label small">Your rating</label>
+                    <select name="rating" class="form-select form-select-sm" style="width: auto" required>
+                        <option value="5">5 — Excellent</option>
+                        <option value="4">4 — Good</option>
+                        <option value="3">3 — Average</option>
+                        <option value="2">2 — Poor</option>
+                        <option value="1">1 — Very poor</option>
+                    </select>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label small">Comment (optional)</label>
+                    <textarea name="comment" class="form-control" rows="2" maxlength="1000"></textarea>
+                </div>
+                <button type="submit" class="btn btn-sm btn-primary align-self-start">Submit review</button>
+            </form>
+        }
+        else if (User.Identity?.IsAuthenticated == true)
+        {
+            <p class="text-muted small">You've already reviewed this product.</p>
+        }
+
+        @if (Model.Reviews.Count == 0)
+        {
+            <p class="text-muted">No reviews yet — be the first to review this product.</p>
+        }
+        else
+        {
+            foreach (var review in Model.Reviews)
+            {
+                <div class="mb-3 pb-3 border-bottom">
+                    <div class="d-flex justify-content-between">
+                        <strong>@review.CustomerName</strong>
+                        <span class="text-muted small">@review.CreatedAtUtc.ToString("MMM d, yyyy")</span>
+                    </div>
+                    <div class="text-warning d-flex align-items-center gap-1">
+                        @for (var i = 1; i <= 5; i++)
+                        {
+                            @(i <= review.Rating ? Icons.Render("star-fill", size: 14) : Icons.Render("star", size: 14))
+                        }
+                    </div>
+                    @if (!string.IsNullOrEmpty(review.Comment))
+                    {
+                        <p class="mb-0">@review.Comment</p>
+                    }
+                </div>
+            }
+
+            @if (Model.ReviewsTotalPages > 1)
+            {
+                <nav aria-label="Review pages">
+                    <ul class="pagination pagination-sm">
+                        @for (var i = 0; i < Model.ReviewsTotalPages; i++)
+                        {
+                            <li class="page-item @(i == Model.ReviewsPageIndex ? "active" : "")">
+                                <a class="page-link" asp-page="/Products/Details" asp-route-id="@Model.Product.Id" asp-route-reviewPage="@i">@(i + 1)</a>
+                            </li>
+                        }
+                    </ul>
+                </nav>
+            }
+        }
+    </div>
+</div>

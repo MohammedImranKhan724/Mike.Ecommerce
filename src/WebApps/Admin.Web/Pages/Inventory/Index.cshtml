@@ -1,0 +1,87 @@
+@page
+@model Admin.Web.Pages.Inventory.IndexModel
+@{
+    ViewData["Title"] = "Inventory";
+}
+
+<h1 class="h3 mb-4">Inventory</h1>
+
+@if (Model.Rows.Count == 0)
+{
+    <p class="text-muted">No stock records yet — adjust a product's stock to create one.</p>
+}
+else
+{
+    <div class="card">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th class="text-end">On hand</th>
+                    <th class="text-end">Reserved</th>
+                    <th class="text-end">Available</th>
+                    <th class="text-end" style="width: 220px;">Adjust</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var row in Model.Rows)
+                {
+                    <tr data-product-id="@row.ProductId">
+                        <td class="fw-semibold">@row.ProductName</td>
+                        <td class="text-end stock-on-hand">@row.QuantityOnHand</td>
+                        <td class="text-end stock-reserved">@row.QuantityReserved</td>
+                        <td class="text-end">
+                            <span class="badge @(row.QuantityAvailable <= 5 ? "text-bg-danger" : "text-bg-success") stock-available">@row.QuantityAvailable</span>
+                        </td>
+                        <td class="text-end">
+                            <div class="btn-group btn-group-sm" role="group">
+                                <button type="button" class="btn btn-outline-secondary stock-adjust-btn" data-delta="-10">-10</button>
+                                <button type="button" class="btn btn-outline-secondary stock-adjust-btn" data-delta="-1">-1</button>
+                                <button type="button" class="btn btn-outline-secondary stock-adjust-btn" data-delta="1">+1</button>
+                                <button type="button" class="btn btn-outline-secondary stock-adjust-btn" data-delta="10">+10</button>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@section Scripts {
+    <script>
+        $(function () {
+            $(document).on('click', '.stock-adjust-btn', function () {
+                var $btn = $(this);
+                var $row = $btn.closest('tr');
+                var productId = $row.data('product-id');
+                var delta = parseInt($btn.data('delta'), 10);
+
+                $row.find('.stock-adjust-btn').prop('disabled', true);
+
+                $.ajax({
+                    url: window.location.pathname + '?handler=Adjust',
+                    method: 'POST',
+                    data: { productId: productId, delta: delta },
+                    headers: { 'RequestVerificationToken': document.querySelector('meta[name="request-verification-token"]').getAttribute('content') }
+                }).done(function (result) {
+                    if (!result || result.success === false) {
+                        alert((result && result.message) || 'Could not adjust stock.');
+                        $row.find('.stock-adjust-btn').prop('disabled', false);
+                        return;
+                    }
+                    $row.find('.stock-on-hand').text(result.quantityOnHand);
+                    $row.find('.stock-reserved').text(result.quantityReserved);
+                    var $available = $row.find('.stock-available');
+                    $available.text(result.quantityAvailable);
+                    $available.toggleClass('text-bg-danger', result.quantityAvailable <= 5);
+                    $available.toggleClass('text-bg-success', result.quantityAvailable > 5);
+                    $row.find('.stock-adjust-btn').prop('disabled', false);
+                }).fail(function () {
+                    alert('Could not adjust stock.');
+                    $row.find('.stock-adjust-btn').prop('disabled', false);
+                });
+            });
+        });
+    </script>
+}

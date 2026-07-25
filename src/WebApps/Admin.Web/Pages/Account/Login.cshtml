@@ -1,0 +1,35 @@
+@page
+@model Admin.Web.Pages.Account.LoginModel
+@{
+    ViewData["Title"] = "Admin Login";
+    Layout = "_Layout";
+}
+
+<div class="admin-login-page">
+    <div class="card admin-login-card fade-in">
+        <div class="card-body p-4 p-sm-5">
+            <div class="admin-login-logo">@Icons.Render("tool", size: 28)</div>
+            <h1 class="h4 text-center mb-1">Mike.Ecommerce</h1>
+            <p class="text-center text-muted small mb-4">Sign in to the admin portal</p>
+
+            @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+            {
+                <div class="alert alert-danger py-2 small">@Model.ErrorMessage</div>
+            }
+
+            <form method="post">
+                <div class="mb-3">
+                    <label asp-for="Input.Email" class="form-label"></label>
+                    <input asp-for="Input.Email" class="form-control" autofocus />
+                    <span asp-validation-for="Input.Email" class="text-danger small"></span>
+                </div>
+                <div class="mb-4">
+                    <label asp-for="Input.Password" class="form-label"></label>
+                    <input asp-for="Input.Password" class="form-control" />
+                    <span asp-validation-for="Input.Password" class="text-danger small"></span>
+                </div>
+                <button type="submit" class="btn btn-primary w-100">Sign in</button>
+            </form>
+        </div>
+    </div>
+</div>

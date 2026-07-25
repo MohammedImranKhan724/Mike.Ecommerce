@@ -1,0 +1,386 @@
+/* ============================================================
+   Mike.Ecommerce design system
+   Built on Bootstrap 5.3's CSS-variable theming (data-bs-theme),
+   so every stock Bootstrap component (buttons, badges, alerts,
+   list groups, ...) picks up the brand palette automatically.
+   ============================================================ */
+
+:root,
+[data-bs-theme="light"] {
+  --bs-primary: #4f46e5;
+  --bs-primary-rgb: 79, 70, 229;
+  --bs-primary-text-emphasis: #3730a3;
+  --bs-primary-bg-subtle: #e0e7ff;
+  --bs-primary-border-subtle: #a5b4fc;
+  --bs-link-color: #4f46e5;
+  --bs-link-color-rgb: 79, 70, 229;
+  --bs-link-hover-color: #4338ca;
+  --bs-link-hover-color-rgb: 67, 56, 202;
+
+  --brand-gradient: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+  --surface-bg: #f7f7fb;
+  --surface-card: #ffffff;
+  --shadow-sm: 0 1px 2px rgba(15, 15, 40, 0.06);
+  --shadow-md: 0 8px 24px rgba(15, 15, 40, 0.08);
+  --shadow-lg: 0 16px 40px rgba(15, 15, 40, 0.14);
+}
+
+[data-bs-theme="dark"] {
+  --bs-primary: #818cf8;
+  --bs-primary-rgb: 129, 140, 248;
+  --bs-primary-text-emphasis: #c7d2fe;
+  --bs-primary-bg-subtle: #211f45;
+  --bs-primary-border-subtle: #4338ca;
+  --bs-link-color: #a5b4fc;
+  --bs-link-color-rgb: 165, 180, 252;
+  --bs-link-hover-color: #c7d2fe;
+  --bs-link-hover-color-rgb: 199, 210, 254;
+
+  --brand-gradient: linear-gradient(135deg, #4338ca 0%, #6d28d9 100%);
+  --surface-bg: #0f0f1a;
+  --surface-card: #17172a;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.55);
+}
+
+html {
+  font-size: 15px;
+  scroll-behavior: smooth;
+}
+
+@media (min-width: 768px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background-color: var(--surface-bg);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  transition: background-color 0.2s ease;
+}
+
+body > .container {
+  flex: 1 0 auto;
+}
+
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus, .form-select:focus {
+  box-shadow: 0 0 0 0.2rem rgba(var(--bs-primary-rgb), 0.25);
+}
+
+.btn {
+  border-radius: 0.6rem;
+  font-weight: 500;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+}
+
+.btn-primary {
+  background: var(--brand-gradient);
+  border: none;
+  box-shadow: var(--shadow-sm);
+}
+
+.btn-primary:hover, .btn-primary:focus {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
+}
+
+.btn-primary:active {
+  transform: translateY(0);
+}
+
+.card {
+  background-color: var(--surface-card);
+  border: 1px solid rgba(125, 125, 160, 0.12);
+  border-radius: 1rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.form-control, .form-select {
+  border-radius: 0.6rem;
+}
+
+.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
+  color: var(--bs-secondary-color);
+  text-align: end;
+}
+
+.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
+  text-align: start;
+}
+
+/* ---------------- Navbar ---------------- */
+
+.site-navbar {
+  background: var(--brand-gradient) !important;
+  box-shadow: var(--shadow-md);
+  position: sticky;
+  top: 0;
+  z-index: 1030;
+}
+
+.site-navbar .navbar-brand {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.site-navbar .nav-link {
+  position: relative;
+  transition: color 0.15s ease;
+}
+
+.site-navbar .nav-link.active {
+  color: #fff !important;
+  font-weight: 600;
+}
+
+#theme-toggle {
+  border: none;
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+#theme-toggle:hover {
+  background: rgba(255, 255, 255, 0.28);
+  transform: rotate(15deg);
+}
+
+#cart-badge {
+  top: -0.35rem;
+  left: 100%;
+  transform: translateX(-50%);
+  box-shadow: 0 0 0 2px var(--surface-card);
+}
+
+/* ---------------- Hero ---------------- */
+
+.hero {
+  background: var(--brand-gradient);
+  position: relative;
+  overflow: hidden;
+  box-shadow: var(--shadow-lg);
+}
+
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 85% 20%, rgba(255, 255, 255, 0.18), transparent 55%);
+  pointer-events: none;
+}
+
+.hero .display-5 {
+  letter-spacing: -0.03em;
+}
+
+/* ---------------- Product cards ---------------- */
+
+.product-card {
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+  overflow: hidden;
+}
+
+.product-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-lg);
+}
+
+.product-thumb {
+  height: 150px;
+  background: linear-gradient(135deg, rgba(var(--bs-primary-rgb), 0.12), rgba(var(--bs-primary-rgb), 0.04));
+  border-bottom: 1px solid rgba(125, 125, 160, 0.12);
+  transition: background-color 0.18s ease;
+}
+
+.product-card:hover .product-thumb span {
+  transform: scale(1.15);
+}
+
+.product-thumb span {
+  display: inline-block;
+  transition: transform 0.25s ease;
+}
+
+.add-to-cart-btn {
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+}
+
+.add-to-cart-btn.is-added {
+  background: #16a34a;
+  border-color: #16a34a;
+}
+
+.icon {
+  vertical-align: -0.125em;
+  flex-shrink: 0;
+}
+
+.promo-code-box {
+  padding: 0.85rem;
+  border: 1px dashed rgba(var(--bs-primary-rgb), 0.35);
+  border-radius: 0.75rem;
+  background: rgba(var(--bs-primary-rgb), 0.04);
+}
+
+.wishlist-toggle-btn {
+  transition: transform 0.12s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.wishlist-toggle-btn.active {
+  background: #e11d48;
+  border-color: #e11d48;
+  color: #fff;
+}
+
+.wishlist-toggle-btn:active {
+  transform: scale(0.94);
+}
+
+.filter-chip {
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+}
+
+.filter-chip:active {
+  transform: scale(0.97);
+}
+
+.filter-chip.active {
+  background: var(--brand-gradient);
+  color: #fff;
+  border-color: transparent;
+}
+
+/* ---------------- Cart ---------------- */
+
+#cart-table tr {
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+#cart-table tr.removing {
+  opacity: 0;
+  transform: translateX(12px);
+}
+
+.cart-qty-btn {
+  border-radius: 0.5rem;
+}
+
+/* ---------------- Orders: status stepper ---------------- */
+
+.order-stepper {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  margin: 0.5rem 0 1.25rem;
+}
+
+.order-stepper .step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1;
+  position: relative;
+  text-align: center;
+}
+
+.order-stepper .step-dot {
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: var(--bs-secondary-bg);
+  border: 2px solid rgba(125, 125, 160, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--bs-secondary-color);
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  z-index: 1;
+}
+
+.order-stepper .step-label {
+  font-size: 0.72rem;
+  margin-top: 0.35rem;
+  color: var(--bs-secondary-color);
+}
+
+.order-stepper .step::before {
+  content: "";
+  position: absolute;
+  top: 0.875rem;
+  left: -50%;
+  width: 100%;
+  height: 2px;
+  background: rgba(125, 125, 160, 0.25);
+  z-index: 0;
+}
+
+.order-stepper .step:first-child::before {
+  display: none;
+}
+
+.order-stepper .step.done .step-dot {
+  background: var(--brand-gradient);
+  border-color: transparent;
+  color: #fff;
+}
+
+.order-stepper .step.done::before {
+  background: var(--bs-primary);
+}
+
+.order-stepper .step.current .step-dot {
+  border-color: var(--bs-primary);
+  color: var(--bs-primary);
+  box-shadow: 0 0 0 4px rgba(var(--bs-primary-rgb), 0.15);
+}
+
+.order-stepper .step.current .step-label {
+  color: var(--bs-primary);
+  font-weight: 600;
+}
+
+.order-stepper.cancelled .step-dot {
+  background: var(--bs-danger-bg-subtle);
+  border-color: var(--bs-danger-border-subtle);
+  color: var(--bs-danger);
+}
+
+/* ---------------- Toasts ---------------- */
+
+.toast {
+  box-shadow: var(--shadow-lg);
+  border: none;
+  border-radius: 0.75rem;
+}
+
+/* ---------------- Misc ---------------- */
+
+.fade-in {
+  animation: fadeIn 0.25s ease both;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.footer {
+  background-color: var(--surface-card);
+  border-top: 1px solid rgba(125, 125, 160, 0.12);
+}

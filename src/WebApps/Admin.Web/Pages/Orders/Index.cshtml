@@ -1,0 +1,83 @@
+@page
+@model Admin.Web.Pages.Orders.IndexModel
+@{
+    ViewData["Title"] = "Orders";
+}
+
+<h1 class="h3 mb-4">Orders</h1>
+
+<div class="mb-3">
+    <input type="search" id="order-search" class="form-control" style="max-width: 320px" placeholder="Filter by order name or ID..." />
+</div>
+
+@if (Model.Orders.Count == 0)
+{
+    <p class="text-muted">No orders yet.</p>
+}
+else
+{
+    <div class="card">
+        <table class="table table-hover align-middle mb-0" id="order-table">
+            <thead>
+                <tr>
+                    <th>Order</th>
+                    <th>Items</th>
+                    <th class="text-end">Total</th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var order in Model.Orders)
+                {
+                    <tr data-id="@order.Id" data-status="@order.Status" data-name="@($"{order.OrderName} {order.Id}".ToLowerInvariant())">
+                        <td>
+                            <div class="fw-semibold">@order.OrderName</div>
+                            <div class="text-muted small">@order.Id</div>
+                        </td>
+                        <td>@order.OrderItems.Count item@(order.OrderItems.Count == 1 ? "" : "s")</td>
+                        <td class="text-end">@order.TotalPrice.ToString("C")</td>
+                        <td class="order-status-cell">
+                            <span class="badge @Admin.Web.Pages.Orders.IndexModel.StatusBadgeClass(order.Status)">@order.Status</span>
+                        </td>
+                        <td class="text-end order-actions-cell">
+                            @foreach (var (status, label) in Admin.Web.Pages.Orders.IndexModel.NextActions(order.Status))
+                            {
+                                var btnClass = status == "Cancelled" ? "btn-outline-danger" : "btn-outline-primary";
+                                <button type="button" class="btn btn-sm @btnClass order-status-btn" data-status="@status">@label</button>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @if (Model.TotalPages > 1)
+    {
+        <nav class="mt-4" aria-label="Order pages">
+            <ul class="pagination justify-content-center">
+                @for (var i = 0; i < Model.TotalPages; i++)
+                {
+                    <li class="page-item @(i == Model.PageIndex ? "active" : "")">
+                        <a class="page-link" asp-page="/Orders/Index" asp-route-pageIndex="@i">@(i + 1)</a>
+                    </li>
+                }
+            </ul>
+        </nav>
+    }
+}
+
+@section Scripts {
+    <script>
+        $(function () {
+            $('#order-search').on('input', function () {
+                var q = $(this).val().toLowerCase();
+                $('#order-table tbody tr').each(function () {
+                    var name = $(this).data('name') || '';
+                    $(this).toggle(name.indexOf(q) !== -1);
+                });
+            });
+        });
+    </script>
+}

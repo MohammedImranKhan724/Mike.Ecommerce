@@ -1,0 +1,58 @@
+@page
+@model Shopping.Web.Pages.Cart.IndexModel
+@{
+    ViewData["Title"] = "Your cart";
+}
+
+<h1 class="h3 mb-4">Your cart</h1>
+
+<div id="cart-empty" class="@(Model.Cart.Items.Count == 0 ? "" : "d-none")">
+    <p class="text-muted">Your cart is empty. <a asp-page="/Products/Index">Browse products</a> to get started.</p>
+</div>
+
+<div id="cart-content" class="@(Model.Cart.Items.Count == 0 ? "d-none" : "")">
+    <div class="table-responsive">
+        <table class="table align-middle" id="cart-table">
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th style="width: 160px">Quantity</th>
+                    <th class="text-end">Price</th>
+                    <th class="text-end">Subtotal</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.Cart.Items)
+                {
+                    <tr data-product-id="@item.ProductId" data-price="@item.Price">
+                        <td>@item.ProductName</td>
+                        <td>
+                            <div class="input-group input-group-sm">
+                                <button class="btn btn-outline-secondary cart-qty-btn" type="button" data-delta="-1">−</button>
+                                <input type="number" class="form-control text-center cart-qty-input" value="@item.Quantity" min="0" />
+                                <button class="btn btn-outline-secondary cart-qty-btn" type="button" data-delta="1">+</button>
+                            </div>
+                        </td>
+                        <td class="text-end">@item.Price.ToString("C")</td>
+                        <td class="text-end cart-item-subtotal">@((item.Price * item.Quantity).ToString("C"))</td>
+                        <td class="text-end">
+                            <button type="button" class="btn btn-sm btn-outline-danger cart-remove-btn">Remove</button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr>
+                    <th colspan="3" class="text-end">Total</th>
+                    <th class="text-end" id="cart-total">@Model.Cart.Items.Sum(i => i.Price * i.Quantity).ToString("C")</th>
+                    <th></th>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+
+    <div class="text-end">
+        <a asp-page="/Checkout/Index" class="btn btn-primary">Proceed to checkout</a>
+    </div>
+</div>

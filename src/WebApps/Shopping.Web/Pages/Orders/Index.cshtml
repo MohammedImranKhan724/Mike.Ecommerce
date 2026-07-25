@@ -1,0 +1,86 @@
+@page
+@model Shopping.Web.Pages.Orders.IndexModel
+@{
+    ViewData["Title"] = "My orders";
+}
+
+<h1 class="h3 mb-4">My orders</h1>
+
+@if (TempData["StatusMessage"] is string status)
+{
+    <div class="alert alert-success">@status</div>
+}
+
+@if (Model.Orders.Count == 0)
+{
+    <p class="text-muted">You haven't placed any orders yet. <a asp-page="/Products/Index">Start shopping</a>.</p>
+}
+else
+{
+    foreach (var order in Model.Orders)
+    {
+        var isCancelled = order.Status == "Cancelled";
+        var currentStep = Shopping.Web.Pages.Orders.IndexModel.StepIndex(order.Status);
+
+        <div class="card mb-3">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>Order <strong>@order.OrderName</strong> — <span class="text-muted">@order.Id</span></span>
+                <span class="badge @Shopping.Web.Pages.Orders.IndexModel.StatusBadgeClass(order.Status)">@order.Status</span>
+            </div>
+            <div class="card-body">
+                @if (isCancelled)
+                {
+                    <div class="order-stepper cancelled mb-3">
+                        <div class="step done">
+                            <div class="step-dot">@Icons.Render("x", size: 14)</div>
+                            <div class="step-label">Cancelled</div>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="order-stepper mb-3">
+                        @for (var i = 0; i < Shopping.Web.Pages.Orders.IndexModel.FulfillmentSteps.Length; i++)
+                        {
+                            var stepClass = i < currentStep ? "done" : i == currentStep ? "done current" : "";
+                            <div class="step @stepClass">
+                                <div class="step-dot">
+                                    @if (i < currentStep)
+                                    {
+                                        @Icons.Render("check", size: 14)
+                                    }
+                                    else
+                                    {
+                                        @(i + 1)
+                                    }
+                                </div>
+                                <div class="step-label">@Shopping.Web.Pages.Orders.IndexModel.FulfillmentSteps[i]</div>
+                            </div>
+                        }
+                    </div>
+                }
+
+                <ul class="list-group list-group-flush mb-3">
+                    @foreach (var item in order.OrderItems)
+                    {
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>Product @item.ProductId × @item.Quantity</span>
+                            <span>@((item.Price * item.Quantity).ToString("C"))</span>
+                        </li>
+                    }
+                </ul>
+                <div class="d-flex justify-content-between align-items-end">
+                    <span class="text-muted">Shipping to @order.ShippingAddress.AddressLine, @order.ShippingAddress.State</span>
+                    <div class="text-end">
+                        @if (order.DiscountAmount > 0)
+                        {
+                            <div class="text-muted small">Subtotal: @order.Subtotal.ToString("C")</div>
+                            <div class="text-success small">Promo @order.PromoCode: -@order.DiscountAmount.ToString("C")</div>
+                        }
+                        <span class="fw-bold">Total: @order.TotalPrice.ToString("C")</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+}

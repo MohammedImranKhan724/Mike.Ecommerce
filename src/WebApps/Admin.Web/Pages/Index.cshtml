@@ -1,0 +1,97 @@
+@page "/"
+@model Admin.Web.Pages.IndexModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<h1 class="h3 mb-4">Dashboard</h1>
+
+<div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-4 mb-4">
+    <div class="col">
+        <div class="card h-100">
+            <div class="kpi-card">
+                <span class="kpi-icon indigo">@Icons.Render("box", size: 22)</span>
+                <div>
+                    <div class="kpi-value">@Model.ProductCount</div>
+                    <div class="kpi-label">Products</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card h-100">
+            <div class="kpi-card">
+                <span class="kpi-icon purple">@Icons.Render("tag", size: 22)</span>
+                <div>
+                    <div class="kpi-value">@Model.CategoryCount</div>
+                    <div class="kpi-label">Categories</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card h-100">
+            <div class="kpi-card">
+                <span class="kpi-icon teal">@Icons.Render("receipt", size: 22)</span>
+                <div>
+                    <div class="kpi-value">@Model.OrderCount</div>
+                    <div class="kpi-label">Orders</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card h-100">
+            <div class="kpi-card">
+                <span class="kpi-icon rose">@Icons.Render("alert-triangle", size: 22)</span>
+                <div>
+                    <div class="kpi-value @(Model.LowStockCount > 0 ? "text-danger" : "")">@Model.LowStockCount</div>
+                    <div class="kpi-label">Low stock</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-4">
+    <div class="col">
+        <a asp-page="/Products/Index" class="text-decoration-none">
+            <div class="card nav-card h-100 text-reset">
+                <div class="card-body">
+                    <h5 class="card-title d-flex align-items-center gap-2">@Icons.Render("box") Products</h5>
+                    <p class="card-text text-muted small">Create, edit, and remove catalog products.</p>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col">
+        <a asp-page="/Categories/Index" class="text-decoration-none">
+            <div class="card nav-card h-100 text-reset">
+                <div class="card-body">
+                    <h5 class="card-title d-flex align-items-center gap-2">@Icons.Render("tag") Categories</h5>
+                    <p class="card-text text-muted small">Manage the category taxonomy products are organized under.</p>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col">
+        <a asp-page="/Orders/Index" class="text-decoration-none">
+            <div class="card nav-card h-100 text-reset">
+                <div class="card-body">
+                    <h5 class="card-title d-flex align-items-center gap-2">@Icons.Render("receipt") Orders</h5>
+                    <p class="card-text text-muted small">View orders and move them through payment, shipping, and completion.</p>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col">
+        <a asp-page="/Inventory/Index" class="text-decoration-none">
+            <div class="card nav-card h-100 text-reset">
+                <div class="card-body">
+                    <h5 class="card-title d-flex align-items-center gap-2">@Icons.Render("archive") Inventory</h5>
+                    <p class="card-text text-muted small">Check and adjust stock levels per product.</p>
+                </div>
+            </div>
+        </a>
+    </div>
+</div>

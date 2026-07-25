@@ -1,0 +1,99 @@
+@page
+@model Admin.Web.Pages.Products.IndexModel
+@{
+    ViewData["Title"] = "Products";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0">Products</h1>
+    <a asp-page="/Products/Create" class="btn btn-primary">+ New product</a>
+</div>
+
+@if (!string.IsNullOrEmpty(Model.StatusMessage))
+{
+    <div class="alert alert-success">@Model.StatusMessage</div>
+}
+
+<div class="mb-3">
+    <input type="search" id="product-search" class="form-control" style="max-width: 320px" placeholder="Filter products..." />
+</div>
+
+@if (Model.Products.Count == 0)
+{
+    <p class="text-muted">No products yet.</p>
+}
+else
+{
+    <div class="card">
+        <table class="table table-hover align-middle mb-0" id="product-table">
+            <thead>
+                <tr>
+                    <th></th>
+                    <th>Name</th>
+                    <th>Brand</th>
+                    <th>Categories</th>
+                    <th class="text-end">Price</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var product in Model.Products)
+                {
+                    <tr data-id="@product.Id" data-name="@($"{product.Name} {product.Brand}".ToLowerInvariant())">
+                        <td style="width: 48px;">
+                            @if (product.ImageUrls.Count > 0)
+                            {
+                                <img src="@product.ImageUrls[0]" style="width: 40px; height: 40px; object-fit: cover;" class="rounded" alt="" />
+                            }
+                            else
+                            {
+                                <span class="text-muted">@Icons.Render("box")</span>
+                            }
+                        </td>
+                        <td class="fw-semibold">@product.Name</td>
+                        <td class="text-muted">@product.Brand</td>
+                        <td>
+                            @foreach (var category in product.Category)
+                            {
+                                <span class="badge text-bg-light border me-1">@category</span>
+                            }
+                        </td>
+                        <td class="text-end">@product.Price.ToString("C")</td>
+                        <td class="text-end">
+                            <a asp-page="/Products/Edit" asp-route-id="@product.Id" class="btn btn-sm btn-outline-secondary">Edit</a>
+                            <button type="button" class="btn btn-sm btn-outline-danger ajax-delete-btn" data-confirm="Delete product &quot;@product.Name&quot;?">Delete</button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @if (Model.TotalPages > 1)
+    {
+        <nav class="mt-4" aria-label="Product pages">
+            <ul class="pagination justify-content-center">
+                @for (var i = 0; i < Model.TotalPages; i++)
+                {
+                    <li class="page-item @(i == Model.PageIndex ? "active" : "")">
+                        <a class="page-link" asp-page="/Products/Index" asp-route-pageIndex="@i">@(i + 1)</a>
+                    </li>
+                }
+            </ul>
+        </nav>
+    }
+}
+
+@section Scripts {
+    <script>
+        $(function () {
+            $('#product-search').on('input', function () {
+                var q = $(this).val().toLowerCase();
+                $('#product-table tbody tr').each(function () {
+                    var name = $(this).data('name') || '';
+                    $(this).toggle(name.indexOf(q) !== -1);
+                });
+            });
+        });
+    </script>
+}

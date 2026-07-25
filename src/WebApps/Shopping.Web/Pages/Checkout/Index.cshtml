@@ -1,0 +1,126 @@
+@page
+@model Shopping.Web.Pages.Checkout.IndexModel
+@{
+    ViewData["Title"] = "Checkout";
+}
+
+<h1 class="h3 mb-4">Checkout</h1>
+
+@if (!string.IsNullOrEmpty(Model.ErrorMessage))
+{
+    <div class="alert alert-danger">@Model.ErrorMessage</div>
+}
+
+<div class="row">
+    <div class="col-lg-7">
+        <form method="post" id="checkout-form">
+            <h2 class="h5">Shipping details</h2>
+            <div class="row">
+                <div class="mb-3 col-md-6">
+                    <label asp-for="Input.FirstName" class="form-label"></label>
+                    <input asp-for="Input.FirstName" class="form-control" />
+                    <span asp-validation-for="Input.FirstName" class="text-danger"></span>
+                </div>
+                <div class="mb-3 col-md-6">
+                    <label asp-for="Input.LastName" class="form-label"></label>
+                    <input asp-for="Input.LastName" class="form-control" />
+                    <span asp-validation-for="Input.LastName" class="text-danger"></span>
+                </div>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Input.EmailAddress" class="form-label"></label>
+                <input asp-for="Input.EmailAddress" class="form-control" />
+                <span asp-validation-for="Input.EmailAddress" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Input.AddressLine" class="form-label"></label>
+                <input asp-for="Input.AddressLine" class="form-control" />
+                <span asp-validation-for="Input.AddressLine" class="text-danger"></span>
+            </div>
+            <div class="row">
+                <div class="mb-3 col-md-4">
+                    <label asp-for="Input.Country" class="form-label"></label>
+                    <input asp-for="Input.Country" class="form-control" />
+                    <span asp-validation-for="Input.Country" class="text-danger"></span>
+                </div>
+                <div class="mb-3 col-md-4">
+                    <label asp-for="Input.State" class="form-label"></label>
+                    <input asp-for="Input.State" class="form-control" />
+                    <span asp-validation-for="Input.State" class="text-danger"></span>
+                </div>
+                <div class="mb-3 col-md-4">
+                    <label asp-for="Input.ZipCode" class="form-label"></label>
+                    <input asp-for="Input.ZipCode" class="form-control" />
+                    <span asp-validation-for="Input.ZipCode" class="text-danger"></span>
+                </div>
+            </div>
+
+            <h2 class="h5 mt-4">Payment</h2>
+            <p class="text-muted small">This is a mock payment gateway — any card details work. Amounts over &#8377;5,00,00,000 are auto-declined for demo purposes.</p>
+            <div class="mb-3">
+                <label asp-for="Input.CardName" class="form-label"></label>
+                <input asp-for="Input.CardName" class="form-control" />
+                <span asp-validation-for="Input.CardName" class="text-danger"></span>
+            </div>
+            <div class="row">
+                <div class="mb-3 col-md-6">
+                    <label asp-for="Input.CardNumber" class="form-label"></label>
+                    <input asp-for="Input.CardNumber" class="form-control" placeholder="4111 1111 1111 1111" />
+                    <span asp-validation-for="Input.CardNumber" class="text-danger"></span>
+                </div>
+                <div class="mb-3 col-md-3">
+                    <label asp-for="Input.Expiration" class="form-label"></label>
+                    <input asp-for="Input.Expiration" class="form-control" placeholder="12/28" />
+                    <span asp-validation-for="Input.Expiration" class="text-danger"></span>
+                </div>
+                <div class="mb-3 col-md-3">
+                    <label asp-for="Input.Cvv" class="form-label"></label>
+                    <input asp-for="Input.Cvv" class="form-control" placeholder="123" />
+                    <span asp-validation-for="Input.Cvv" class="text-danger"></span>
+                </div>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Input.PaymentMethod" class="form-label"></label>
+                <select asp-for="Input.PaymentMethod" class="form-select">
+                    <option value="1">Credit card</option>
+                    <option value="2">PayPal</option>
+                    <option value="3">Cash on delivery</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100">Place order</button>
+        </form>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card">
+            <div class="card-body">
+                <h2 class="h5">Order summary</h2>
+                <ul class="list-group list-group-flush">
+                    @foreach (var item in Model.Cart.Items)
+                    {
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>@item.ProductName × @item.Quantity</span>
+                            <span>@((item.Price * item.Quantity).ToString("C"))</span>
+                        </li>
+                    }
+                </ul>
+
+                <div class="promo-code-box mt-3">
+                    <label asp-for="Input.PromoCode" class="form-label small text-muted mb-1 d-flex align-items-center gap-1">@Icons.Render("tag", size: 14) Have a promo code?</label>
+                    <input asp-for="Input.PromoCode" class="form-control" form="checkout-form" placeholder="e.g. SAVE10" />
+                    <div class="form-text">Applied when you place the order.</div>
+                </div>
+
+                <div class="d-flex justify-content-between fw-bold mt-3 fs-5">
+                    <span>Total</span>
+                    <span>@Model.Cart.Items.Sum(i => i.Price * i.Quantity).ToString("C")</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

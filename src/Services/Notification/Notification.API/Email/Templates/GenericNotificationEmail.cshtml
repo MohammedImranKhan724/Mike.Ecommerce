@@ -1,0 +1,28 @@
+@inherits RazorLight.TemplatePage<Notification.API.Email.Templates.Models.GenericNotificationEmailModel>
+@{
+    Layout = "_Layout";
+}
+<table role='presentation' style='width: 100%; border-collapse: collapse;' border='0' cellpadding='0' cellspacing='0'>
+    <tr>
+        <td height='30'></td>
+    </tr>
+    <tr>
+        <td>
+            <div>
+                <p style='font-weight: 400; font-size: 12px; line-height: 18px; color: #3F4254; margin: 0;'>
+                    @Model.Message
+                </p>
+            </div>
+            <div style='padding-top: 30px;'>
+                <p style='font-weight: 400; font-size: 12px; line-height: 18px; color: #8385a3; margin: 0;'>
+                    Best regards,
+                </p>
+            </div>
+            <div style='padding-top: 2px; padding-bottom: 30px;'>
+                <p style='font-weight: 600; font-size: 13px; line-height: 18px; color: #1f4fd8; margin: 0;'>
+                    The Mike.Ecommerce Team
+                </p>
+            </div>
+        </td>
+    </tr>
+</table>

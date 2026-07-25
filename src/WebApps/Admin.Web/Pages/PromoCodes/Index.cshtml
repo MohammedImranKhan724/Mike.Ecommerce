@@ -1,0 +1,74 @@
+@page
+@model Admin.Web.Pages.PromoCodes.IndexModel
+@{
+    ViewData["Title"] = "Promo Codes";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0">Promo Codes</h1>
+    <a asp-page="/PromoCodes/Create" class="btn btn-primary">+ New promo code</a>
+</div>
+
+@if (!string.IsNullOrEmpty(Model.StatusMessage))
+{
+    <div class="alert alert-success">@Model.StatusMessage</div>
+}
+
+@if (Model.PromoCodes.Count == 0)
+{
+    <p class="text-muted">No promo codes yet.</p>
+}
+else
+{
+    <div class="card">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Code</th>
+                    <th>Discount</th>
+                    <th>Min. order</th>
+                    <th>Expires</th>
+                    <th>Uses</th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var promo in Model.PromoCodes)
+                {
+                    var expired = promo.ExpiresAtUtc < DateTime.UtcNow;
+                    var exhausted = promo.TimesUsed >= promo.MaxUses;
+                    <tr data-id="@promo.Id">
+                        <td><code class="fw-semibold">@promo.Code</code></td>
+                        <td>@(promo.Type == "Percent" ? $"{promo.Value}%" : promo.Value.ToString("C"))</td>
+                        <td>@promo.MinOrderAmount.ToString("C")</td>
+                        <td>@promo.ExpiresAtUtc.ToString("MMM d, yyyy")</td>
+                        <td>@promo.TimesUsed / @promo.MaxUses</td>
+                        <td>
+                            @if (!promo.IsActive)
+                            {
+                                <span class="badge text-bg-secondary">Disabled</span>
+                            }
+                            else if (expired)
+                            {
+                                <span class="badge text-bg-danger">Expired</span>
+                            }
+                            else if (exhausted)
+                            {
+                                <span class="badge text-bg-danger">Exhausted</span>
+                            }
+                            else
+                            {
+                                <span class="badge text-bg-success">Active</span>
+                            }
+                        </td>
+                        <td class="text-end">
+                            <a asp-page="/PromoCodes/Edit" asp-route-id="@promo.Id" class="btn btn-sm btn-outline-secondary">Edit</a>
+                            <button type="button" class="btn btn-sm btn-outline-danger ajax-delete-btn" data-confirm="Delete promo code &quot;@promo.Code&quot;?">Delete</button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

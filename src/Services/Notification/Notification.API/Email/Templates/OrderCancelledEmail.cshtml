@@ -1,0 +1,51 @@
+@inherits RazorLight.TemplatePage<Notification.API.Email.Templates.Models.OrderCancelledEmailModel>
+@{
+    Layout = "_Layout";
+}
+<table role='presentation' style='width: 100%; border-collapse: collapse;' border='0' cellpadding='0' cellspacing='0'>
+    <tr>
+        <td height='30'></td>
+    </tr>
+    <tr>
+        <td>
+            <div>
+                <p style='color: #8385a3; font-weight: 400; font-size: 12px; line-height: 18px; margin: 0;'>
+                    Hi <span style='color: #1f4fd8; font-weight: 600;'>@Model.CustomerName,</span>
+                </p>
+            </div>
+            <div style='padding-top: 14px;'>
+                <p style='font-weight: 400; font-size: 12px; line-height: 18px; color: #8385a3; margin: 0;'>
+                    We're sorry — your order <strong style='color: #3F4254;'>@Model.OrderId</strong> could not be completed and has been cancelled.
+                    Any payment taken has been refunded.
+                </p>
+            </div>
+            <div style='padding-top: 20px;'>
+                <table role='presentation' style='width: 100%; background-color: #fdecea; border-left: 4px solid #ef4444; border-radius: 8px;' border='0' cellpadding='0' cellspacing='0'>
+                    <tr>
+                        <td style='padding: 16px;'>
+                            <p style='margin: 0; font-size: 12px; color: #b91c1c; line-height: 18px;'>
+                                <strong style='font-size: 13px;'>Reason:</strong> @Model.Reason
+                            </p>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+            <div style='padding-top: 20px;'>
+                <p style='font-weight: 400; font-size: 12px; line-height: 18px; color: #8385a3; margin: 0;'>
+                    Feel free to place a new order any time — if you think this was a mistake, contact our support team
+                    at <a href='mailto:support@@mike-ecommerce.local' style='color: #1f4fd8; text-decoration: none; font-weight: 500;'>support@@mike-ecommerce.local</a>.
+                </p>
+            </div>
+            <div style='padding-top: 30px;'>
+                <p style='font-weight: 400; font-size: 12px; line-height: 18px; color: #8385a3; margin: 0;'>
+                    Best regards,
+                </p>
+            </div>
+            <div style='padding-top: 2px; padding-bottom: 30px;'>
+                <p style='font-weight: 600; font-size: 13px; line-height: 18px; color: #1f4fd8; margin: 0;'>
+                    The Mike.Ecommerce Team
+                </p>
+            </div>
+        </td>
+    </tr>
+</table>

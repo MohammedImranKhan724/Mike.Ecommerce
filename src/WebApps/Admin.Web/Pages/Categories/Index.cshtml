@@ -1,0 +1,67 @@
+@page
+@model Admin.Web.Pages.Categories.IndexModel
+@{
+    ViewData["Title"] = "Categories";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0">Categories</h1>
+    <a asp-page="/Categories/Create" class="btn btn-primary">+ New category</a>
+</div>
+
+@if (!string.IsNullOrEmpty(Model.StatusMessage))
+{
+    <div class="alert alert-success">@Model.StatusMessage</div>
+}
+
+<div class="mb-3">
+    <input type="search" id="category-search" class="form-control" style="max-width: 320px" placeholder="Filter categories..." />
+</div>
+
+@if (Model.Categories.Count == 0)
+{
+    <p class="text-muted">No categories yet.</p>
+}
+else
+{
+    <div class="card">
+        <table class="table table-hover mb-0" id="category-table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Slug</th>
+                    <th>Description</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var category in Model.Categories)
+                {
+                    <tr data-id="@category.Id" data-name="@category.Name.ToLowerInvariant()">
+                        <td class="fw-semibold">@category.Name</td>
+                        <td><code>@category.Slug</code></td>
+                        <td class="text-muted small">@category.Description</td>
+                        <td class="text-end">
+                            <a asp-page="/Categories/Edit" asp-route-id="@category.Id" class="btn btn-sm btn-outline-secondary">Edit</a>
+                            <button type="button" class="btn btn-sm btn-outline-danger ajax-delete-btn" data-confirm="Delete category &quot;@category.Name&quot;? This fails if any product still uses it.">Delete</button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@section Scripts {
+    <script>
+        $(function () {
+            $('#category-search').on('input', function () {
+                var q = $(this).val().toLowerCase();
+                $('#category-table tbody tr').each(function () {
+                    var name = $(this).data('name') || '';
+                    $(this).toggle(name.indexOf(q) !== -1);
+                });
+            });
+        });
+    </script>
+}

@@ -1,0 +1,36 @@
+global:
+  scrape_interval: 15s
+
+scrape_configs:
+  - job_name: identity-api
+    static_configs:
+      - targets: ["identity.api:8080"]
+  - job_name: catalog-api
+    static_configs:
+      - targets: ["catalog.api:8080"]
+  - job_name: basket-api
+    static_configs:
+      - targets: ["basket.api:8080"]
+  - job_name: ordering-api
+    static_configs:
+      - targets: ["ordering.api:8080"]
+  - job_name: payment-api
+    static_configs:
+      - targets: ["payment.api:8080"]
+  - job_name: inventory-api
+    static_configs:
+      - targets: ["inventory.api:8080"]
+  - job_name: notification-api
+    static_configs:
+      - targets: ["notification.api:8080"]
+  - job_name: search-api
+    static_configs:
+      - targets: ["search.api:8080"]
+  - job_name: yarp-gateway
+    static_configs:
+      - targets: ["yarpapigateway:8080"]
+  - job_name: shopping-web
+    static_configs:
+      - targets: ["shopping.web:8080"]
+  # discount.grpc is intentionally excluded: its Kestrel endpoint is forced to HTTP/2-only
+  # (cleartext gRPC), which Prometheus's HTTP/1.1 scraper cannot reach.
